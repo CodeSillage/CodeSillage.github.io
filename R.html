@@ -80,6 +80,41 @@ body.disco .case{animation:pulse .52s infinite}
 body.final #xavier{display:none}
 #morceau{position:fixed;left:1.5vmin;top:1.5vmin;font:italic 2.2vmin Georgia,serif;color:#ffd76a;max-width:28vw;z-index:4;pointer-events:none}
 #sources{margin-top:2vh;font-size:2.2vmin;opacity:.65;padding:0 4vw;text-align:center}
+/* Mode télé : plus d'effets CSS coûteux */
+body.leger *{text-shadow:none!important;box-shadow:none!important;filter:none!important;transition:none!important}
+body.leger h1,body.leger .case,body.leger .case::after,body.leger #go,body.leger #fete div,body.leger #xavier .perruque{animation:none!important}
+body.leger .case::after{display:none}
+body.leger h1,body.leger .n{background:none;-webkit-text-fill-color:#ffd76a;color:#ffd76a}
+body.leger .n.pop{animation:none}
+body.leger .case{background:rgba(20,8,50,.75)}
+#barre button{width:8vmin;height:8vmin;margin:0 .4vmin}
+.defile,.fusee,.geantemo,.chute,.flash{position:fixed;pointer-events:none;z-index:4}
+.defile{left:-14vmin;font-size:10vmin;bottom:12vmin;animation:defile 8s linear both}
+.defile.saute{animation:saute 8s linear both}
+@keyframes defile{to{transform:translateX(125vw)}}
+@keyframes saute{12%,37%,62%,87%{margin-bottom:8vmin}25%,50%,75%{margin-bottom:0}to{transform:translateX(125vw)}}
+.fusee{left:-15vmin;bottom:-15vmin;font-size:14vmin;animation:fusee 5s ease-in both}
+@keyframes fusee{to{transform:translate(125vw,-125vh)}}
+.geantemo{left:50%;top:50%;font-size:50vmin;margin:-32vmin 0 0 -32vmin;animation:surgit 4s both}
+@keyframes surgit{0%{transform:scale(0) rotate(-180deg)}30%,70%{transform:scale(1) rotate(0)}100%{transform:scale(0) rotate(180deg)}}
+.chute{top:-14vmin;font-size:8vmin;animation:chute 5s linear both}
+@keyframes chute{to{transform:translateY(120vh) rotate(540deg)}}
+.flash{left:0;top:7vmin;white-space:nowrap;background:#d61f4c;padding:1.5vmin 3vmin;font-size:3.6vmin;font-weight:bold;animation:flash 11s linear both}
+@keyframes flash{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}
+#scene.secoue{animation:secoue .25s linear infinite}
+@keyframes secoue{25%{transform:translate(1.5vmin,-1vmin)}75%{transform:translate(-1.5vmin,1vmin)}}
+body.final .defile,body.final .fusee,body.final .geantemo,body.final .chute,body.final .flash{display:none}
+#barre button{width:7.4vmin;height:7.4vmin;margin:0 .3vmin;font-size:3.6vmin}
+#barre2{position:fixed;left:0;right:0;bottom:11vmin;display:flex;justify-content:center;z-index:6}
+#barre2 button{font:bold 2.8vmin "Trebuchet MS",sans-serif;padding:1.2vmin 2.5vmin;margin:0 1vmin;border-radius:5vmin;border:1px solid #ffd76a;background:rgba(20,8,50,.75);color:#fff;cursor:pointer}
+#bulle{bottom:19vmin}
+#jeu{position:fixed;left:50%;top:50%;width:90vw;max-width:110vmin;transform:translate(-50%,-50%);display:none;z-index:7;text-align:center;padding:5vmin;border:4px solid #ffd76a;border-radius:5vmin;background:rgba(30,8,55,.96)}
+#jeu.on{display:block}
+#jeu h3{font-size:5vmin;color:#ffd76a;margin-bottom:3vmin}
+#jeu p{font-size:5.5vmin}
+#jeu .gagne{color:#8dff9e;font-weight:bold}
+#chrono{font-size:4.5vmin;margin-top:4vmin;color:#7ad7ff}
+body.final #barre2,body.final #jeu{display:none}
 </style>
 </head>
 <body>
@@ -213,15 +248,17 @@ document.addEventListener("keydown",function(e){
 /* ---------- Spectacle de 15 minutes (15 tableaux de 60 s) ---------- */
 /* Tout est calculé à partir du temps : chaque boucle est identique. */
 var c=$("c"),x=c.getContext("2d"),W,H,U,origine=Date.now(),TAU=Math.PI*2;
+var leger=/smart-?tv|\btv\b|tizen|web0s|webos|netcast|hbbtv|bravia|aft[a-z]|crkey/i.test(navigator.userAgent)||location.search.indexOf("leger")>-1;
 var COULEURS=["#ffd76a","#ff6ad5","#7ad7ff","#8dff9e","#ff8a5c","#c59bff","#ffffff"];
 function R(n){var v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)}
 function mod(a,b){return ((a%b)+b)%b}
 function taille(){
-  var e=Math.min(1,1280/Math.max(window.innerWidth,window.innerHeight)); /* léger pour la télé */
+  var e=Math.min(1,(leger?640:1280)/Math.max(window.innerWidth,window.innerHeight)); /* léger pour la télé */
   W=c.width=Math.round(window.innerWidth*e);H=c.height=Math.round(window.innerHeight*e);
   U=Math.min(W,H)/100;
 }
-window.addEventListener("resize",taille);taille();
+function regler(v){leger=v;document.body.classList.toggle("leger",v);taille()}
+window.addEventListener("resize",taille);regler(leger);
 
 var halos={};
 function halo(px,py,r,col,a){
@@ -241,7 +278,7 @@ function fond(haut,bas){var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,h
 function etoiles(t,n){for(var i=0;i<n;i++){x.globalAlpha=.3+.7*Math.abs(Math.sin(t*1.3+i));x.fillStyle="#fff";x.fillRect(R(i)*W,R(i+500)*H,.35*U,.35*U)}x.globalAlpha=1}
 function plus(){x.globalCompositeOperation="lighter"}
 function artifice(px,py,age,col,g){ /* age : 0 à 1 */
-  var f=Math.floor(R(g+5)*5),col2=COULEURS[Math.floor(R(g+9)*6)],n=f===0?110:84;
+  var f=Math.floor(R(g+5)*5),col2=COULEURS[Math.floor(R(g+9)*6)],n=leger?36:(f===0?110:84);
   if(age<.2)halo(px,py,30*U*(1-age*3),col,.8*(1-age*5));
   for(var j=0;j<n;j++){
     var q=j/n,a=q*TAU,v=1,dx,dy,cc=col,poids=14;
@@ -251,11 +288,11 @@ function artifice(px,py,age,col,g){ /* age : 0 à 1 */
     if(f===2){dx=Math.pow(Math.sin(a),3);dy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/16;cc="#ff6ad5"}
     if(f===3){v=.55+.45*R(g+j);poids=34;cc="#ffd76a"}
     if(f===4){v=.55+.45*Math.abs(Math.cos(a*2.5))}
-    for(var k=0;k<4;k++){ /* traînée */
+    for(var k=0;k<(leger?2:4);k++){ /* traînée */
       var t=Math.max(0,age-k*.035),d=v*38*U*(1-Math.pow(1-t,3));
       halo(px+dx*d,py+dy*d+t*t*poids*U,(2.1-k*.4)*U*(1-age*.5),cc,(1-age)*(1-k*.22));
     }
-    if(age>.55&&j%5===0&&R(j+Math.floor(age*40))>.6)halo(px+dx*d*1.08,py+dy*d*1.08+age*age*poids*U,1.6*U,"#ffffff",1-age);
+    if(!leger&&age>.55&&j%5===0&&R(j+Math.floor(age*40))>.6)halo(px+dx*d*1.08,py+dy*d*1.08+age*age*poids*U,1.6*U,"#ffffff",1-age);
   }
 }
 function feux(t,n,duree){
@@ -281,6 +318,7 @@ function ville(t,sol){
   }
 }
 function reflet(sol){ /* miroir dans l'eau, par bandes ondulantes */
+  if(leger)return;
   var n=18,h=(H-sol)/n,t=Date.now()/500;
   for(var i=0;i<n;i++){
     x.globalAlpha=.5*(1-i/n);
@@ -292,11 +330,11 @@ var SCENES=[
 ["Aurores boréales",function(t){
   fond("#02041a","#0a2440");etoiles(t,160);plus();
   var cols=["#2dff9a","#32d6ff","#b06aff"];
-  for(var b=0;b<3;b++)for(var i=0;i<=60;i++){
+  for(var b=0;b<3;b++)for(var i=0;i<=60;i+=(leger?2:1)){
     var px=i/60*W,y=H*(.22+.14*b)+Math.sin(i*.17+t*.5+b*2)*9*U+Math.sin(i*.06-t*.3)*7*U;
     var h=(18+14*Math.sin(i*.4+t+b))*U,g=x.createLinearGradient(0,y-h,0,y+4*U);
     g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,cols[b]);
-    x.globalAlpha=.3;x.fillStyle=g;x.fillRect(px,y-h,W/60+1,h+4*U);
+    x.globalAlpha=.3;x.fillStyle=g;x.fillRect(px,y-h,W/(leger?30:60)+1,h+4*U);
   }
   x.globalAlpha=1;x.globalCompositeOperation="source-over";
   for(var s=0;s<26;s++)sapin(s/25*W,H*.84,(10+10*R(s))*U,"#020912");reflet(H*.84);
@@ -307,7 +345,7 @@ var SCENES=[
 ["Hyperespace",function(t){
   fond("#000008","#090021");plus();
   var r=Math.hypot(W,H)/2;
-  for(var i=0;i<260;i++){
+  for(var i=0;i<(leger?120:260);i++){
     var z=mod(R(i)+t*(.25+.2*Math.sin(t*.1)*Math.sin(t*.1)),1),a=R(i+1)*TAU+t*.08;
     var d=z*z*z*r,d2=d*(1+.35*z),col=COULEURS[i%7];
     ligne(W/2+Math.cos(a)*d,H/2+Math.sin(a)*d,W/2+Math.cos(a)*d2,H/2+Math.sin(a)*d2,col,(.15+z*.8)*U);
@@ -326,7 +364,7 @@ var SCENES=[
   }
   x.fillStyle="#e8ecff";x.fillRect(0,H*.91,W,H*.09);
   for(var s=0;s<6;s++)sapin(W*(.08+s*.17),H*.93,18*U,"#0d3b3a");
-  for(var f=0;f<280;f++){
+  for(var f=0;f<(leger?110:280);f++){
     var v=.04+.08*R(f+7);
     disque(mod(R(f)*W+Math.sin(t+f)*3*U,W),mod(R(f+9)+t*v,1)*H,(.2+.6*R(f+2))*U,"#fff");
   }
@@ -344,7 +382,7 @@ var SCENES=[
 ["Galaxie",function(t){
   fond("#02010d","#12062b");etoiles(t,120);plus();
   var r=Math.max(W,H)*.48;
-  for(var i=0;i<900;i++){
+  for(var i=0;i<(leger?300:900);i++){
     var d=Math.pow(R(i),.7),a=(i%4)*TAU/4+d*5+t*(.12+.1*(1-d))+(R(i+1)-.5)*.6;
     halo(W/2+Math.cos(a)*d*r,H/2+Math.sin(a)*d*r*.5,(.5+1.4*R(i+2))*U,d<.3?"#ffd76a":i%3?"#7a9bff":"#ff6ad5",.9);
   }
@@ -373,7 +411,7 @@ var SCENES=[
 }],
 ["Champagne",function(t){
   fond("#3a2200","#d79a1e");plus();
-  for(var i=0;i<230;i++){
+  for(var i=0;i<(leger?90:230);i++){
     var s=R(i),p=mod(R(i+1)+t*(.05+.15*s),1),px=R(i+2)*W+Math.sin(t*2+i)*1.5*U,y=H*(1.05-1.1*p),r=(.4+2.6*s*s)*U;
     x.strokeStyle="rgba(255,240,190,.8)";x.lineWidth=.25*U;x.beginPath();x.arc(px,y,r,0,TAU);x.stroke();
     halo(px-r*.3,y-r*.3,r*.8,"#fff3c4",.8);
@@ -419,10 +457,10 @@ var SCENES=[
 }],
 ["Constellations",function(t){
   fond("#01101f","#063a4a");plus();
-  var P=[],i,j,m=18*U;
-  for(i=0;i<85;i++)P.push([(.5+.5*Math.sin(t*(.05+R(i)*.1)+R(i+1)*TAU))*W,(.5+.5*Math.sin(t*(.05+R(i+2)*.1)+R(i+3)*TAU))*H]);
-  for(i=0;i<85;i++){
-    for(j=i+1;j<85;j++){
+  var P=[],i,j,m=18*U,N=leger?45:85;
+  for(i=0;i<N;i++)P.push([(.5+.5*Math.sin(t*(.05+R(i)*.1)+R(i+1)*TAU))*W,(.5+.5*Math.sin(t*(.05+R(i+2)*.1)+R(i+3)*TAU))*H]);
+  for(i=0;i<N;i++){
+    for(j=i+1;j<N;j++){
       var d=Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]);
       if(d<m){x.globalAlpha=1-d/m;ligne(P[i][0],P[i][1],P[j][0],P[j][1],"#5ef2d6",.3*U)}
     }
@@ -439,11 +477,13 @@ var SCENES=[
 
 var mini=document.createElement("canvas"),mx=mini.getContext("2d"),doigt=[];
 function lueur(){
+  if(leger)return;
   mini.width=Math.max(1,W>>3);mini.height=Math.max(1,H>>3);
   mx.drawImage(c,0,0,mini.width,mini.height);
   plus();x.globalAlpha=.26;x.drawImage(mini,0,0,W,H);x.globalAlpha=1;
 }
 function poussiere(){
+  if(leger)return;
   var t=Date.now()/1000;
   for(var i=0;i<45;i++){
     var y=mod(R(i+70)-t*.015*(1+R(i)),1)*H,v=Math.max(0,Math.sin(t*1.5+i*2.3));
@@ -467,8 +507,17 @@ function etincelles(){
 /* Feux bonus (lancement et minuit) */
 var bonus=[];
 function salve(n){for(var i=0;i<n;i++)bonus.push({t:Date.now()+i*220,g:i*17+n})}
-function dessin(){
+var derniereImage=0,precedente=0,somme=0,images=0,choisi=false;
+function dessin(h){
   requestAnimationFrame(dessin);
+  h=h||0;
+  if(parti&&!leger&&!choisi&&precedente&&h-precedente<500){
+    somme+=h-precedente;
+    if(++images>=60){if(somme/images>28)regler(true);somme=0;images=0}
+  }
+  precedente=h;
+  if(leger&&h-derniereImage<31)return;
+  derniereImage=h;
   var cycle=mod((Date.now()-origine)/1000,900),n=Math.floor(cycle/60),t=cycle-n*60;
   x.globalCompositeOperation="source-over";x.globalAlpha=1;
   x.save();SCENES[n][1](t);x.restore();
@@ -582,15 +631,16 @@ var BLAGUES=[
 "Que boit un compositeur au réveillon ? Du Bach-arat… enfin, dans un verre en Baccarat."];
 var bulle=creer("div","bulle"),iBlague=0,fin;
 function blague(){
+  if(window.Array&&fil)taire();
   bulle.innerHTML='<b><i>👨🏼‍🦳</i> La Perruque</b><span></span>';
   bulle.lastChild.textContent=BLAGUES[iBlague++%BLAGUES.length];
   bulle.classList.add("on");clearTimeout(fin);
   fin=setTimeout(function(){bulle.classList.remove("on")},9000);
 }
-setInterval(function(){if(parti&&etat==="attente")blague()},38000);
 
 /* Surprises qui traversent l'écran */
 function voler(emo,n,sens){
+  if(leger)n=Math.min(n,4);
   for(var i=0;i<n;i++){
     var e=creer("div","");e.className="vol "+sens;e.textContent=emo;
     e.style.left=sens==="traverse"?"-15vmin":(5+Math.random()*85)+"vw";
@@ -653,6 +703,11 @@ function disco(){
   var b=creer("button","b"+(i+6),barre);b.innerHTML=a[0]+"<small>"+(i+6)+"</small>";
   b.addEventListener("click",function(){a[1]();b.blur()});
 });
+var b9=creer("button","b9",barre);b9.innerHTML="⚡<small>9</small>";
+function basculerLeger(){choisi=true;regler(!leger);b9.classList.toggle("actif",leger)}
+b9.addEventListener("click",function(){basculerLeger();b9.blur()});
+b9.classList.toggle("actif",leger);
+document.addEventListener("keydown",function(e){if(parti&&(e.keyCode===57||e.keyCode===105))basculerLeger()});
 function changer(){chanson=!chanson;affiche.textContent=chanson?"":"♪ Bach";charger()}
 var b8=creer("button","b8",barre);b8.innerHTML="🎻<small>8</small>";
 b8.addEventListener("click",function(){changer();b8.blur()});
@@ -667,6 +722,116 @@ document.addEventListener("keydown",function(e){
 });
 setInterval(function(){if(parti&&etat==="attente")dedicace()},240000);
 $("go").addEventListener("click",function(){setTimeout(function(){if(etat==="attente")dedicace()},14000)});
+
+/* ---------- Dialogues ---------- */
+var P="👨🏼‍🦳 La Perruque",B="🍾 Le Bouchon",G="🐧 Gégé le pingouin",E="🐌 Turbo l'escargot";
+var DIALOGUES=[
+[[B,"Je sens que ça monte… je vais sauter."],[P,"Attends minuit, comme tout le monde."],[B,"Je ne garantis rien. Surveillez le lustre."]],
+[[G,"C'est ici le buffet ?"],[P,"C'est un compte à rebours."],[G,"Ça se mange ?"],[P,"Non."],[G,"Alors je reste cinq minutes."]],
+[[E,"Je suis parti en juin pour ce réveillon."],[P,"Bravo, vous êtes à l'heure !"],[E,"Quel réveillon ? Celui de l'an dernier."]],
+[[P,"Qui a mangé le dernier petit four ?"],[G,"Pas moi."],[P,"Tu as des miettes sur le bec."],[G,"C'est du maquillage de fête."]],
+[[P,"Xavier, un petit Bach pour patienter ?"],[B,"Encore ?"],[P,"On dit : « Encore ! » avec le sourire."]],
+[[B,"Ma résolution : rester calme."],[G,"Et si on te secoue ?"],[B,"Ne fais pas ça."],[G,"Trop tard."],[B,"POC !"]],
+[[G,"Ma résolution : faire du sport."],[E,"Moi, aller moins vite."],[P,"C'est possible ?"],[E,"Donne-moi l'année."]],
+[[P,"Attention, sondage : qui s'endort avant minuit ?"],[E,"Moi je dors déjà."],[G,"Regardez votre voisin."],[P,"Il fait « seulement une petite pause »."]],
+[[B,"Pourquoi tout le monde me regarde ?"],[P,"Parce qu'on attend ton grand numéro."],[B,"J'ai le trac. Je me sens sous pression."]],
+[[G,"J'ai composé un morceau."],[P,"Ah oui ? Comme Bach ?"],[G,"Couac couac couac."],[P,"Disons… un peu moins comme Bach."]]];
+DIALOGUES.push(
+[[G,"J'ai appris à voler !"],[P,"Les pingouins ne volent pas."],[G,"J'ai appris à tomber avec élégance."]],
+[[E,"On mange quand ?"],[P,"On a commencé il y a une heure."],[E,"Parfait, j'arrive pour le début."]],
+[[B,"Gégé, pourquoi tu portes une cravate ?"],[G,"Pour faire chic."],[B,"Elle est sur ton pied."],[G,"Un pied très chic."]],
+[[P,"Silence : moment solennel."],[G,"Prout."],[P,"…"],[G,"C'était la chaise !"]],
+[[P,"Quel est votre vœu ?"],[B,"Finir l'année entier."],[E,"Finir ma phrase de l'an dernier."]]);
+var iDial=0,fil=[];
+function taire(){fil.forEach(clearTimeout);fil=[]}
+function dialogue(){
+  if(etat!=="attente")return;
+  taire();clearTimeout(fin);
+  var d=DIALOGUES[iDial++%DIALOGUES.length];
+  d.forEach(function(r,i){fil.push(setTimeout(function(){
+    bulle.innerHTML="<b></b><span></span>";bulle.firstChild.textContent=r[0];bulle.lastChild.textContent=r[1];
+    bulle.classList.add("on");bip(r[0]===P?440:r[0]===B?330:r[0]===G?660:220,.08,.12);
+  },i*4500))});
+  fil.push(setTimeout(function(){bulle.classList.remove("on")},d.length*4500+1000));
+}
+
+/* ---------- Grandes animations ---------- */
+function objet(classe,texte,duree){
+  var e=creer("div","");e.className=classe;e.textContent=texte;
+  setTimeout(function(){e.parentNode.removeChild(e)},duree);return e;
+}
+function defile(emos,classe){
+  emos.forEach(function(m,i){objet("defile "+classe,m,14000).style.animationDelay=(i*.55)+"s"});
+}
+function flash(t){objet("flash","📺 FLASH INFO : "+t,12000)}
+var INFOS=["un pingouin aperçu près des petits fours","Xavier élu meilleur hôte par un jury totalement impartial","une chaussette orpheline réclame son droit de danser","la bûche affirme qu'elle n'a rien à se reprocher","pénurie de place dans les estomacs prévue ce soir"],iInfo=0;
+var SHOWS=[
+function(){defile(["🦆","🐥","🐥","🐥","🐥","🐥"],"saute")},
+function(){voler("🛸",5,"traverse");flash("les extraterrestres demandent s'il reste de la bûche")},
+function(){for(var i=0;i<(leger?5:14);i++){(function(i){setTimeout(function(){salve(1)},i*180)})(i)}voler("💥",6,"monte")},
+function(){defile(["🐘","🦒","🐢","🐖","🐓","🐑"],"roule")},
+function(){defile(["🕺","💃","🐧","🐧","🦄","🐌","🕺","💃"],"saute")},
+function(){objet("fusee","🚀",7000);salve(6)},
+function(){flash(INFOS[iInfo++%INFOS.length])},
+function(){objet("geantemo",["👑","🐱","🥳","🎻"][iInfo%4],4500)},
+function(){defile(["🚂","🎁","🍊","🎻","🍰","🍾","🧀"],"roule")},
+function(){for(var i=0;i<(leger?6:18);i++){var e=objet("chute",["🎉","⭐","🎈","🍬"][i%4],8000);e.style.left=(Math.random()*94)+"vw";e.style.animationDelay=(Math.random()*2)+"s"}},
+function(){var s=$("scene");s.classList.add("secoue");setTimeout(function(){s.classList.remove("secoue")},2500);flash("quelqu'un danse beaucoup trop fort")},
+function(){defile(["👻","👽","🤖","🐙","🦖"],"saute")}];
+var iShow=0;
+function show(){SHOWS[iShow++%SHOWS.length]()}
+setInterval(function(){if(parti&&etat==="attente")show()},23000);
+setInterval(function(){if(parti)dialogue()},50000);
+$("go").addEventListener("click",function(){setTimeout(dialogue,24000);setTimeout(show,9000)});
+[["💬",dialogue,"d"],["🎪",show,"0"]].forEach(function(a){
+  var b=creer("button","b"+a[2],barre);b.innerHTML=a[0]+"<small>"+(a[2]==="0"?"0":"")+"</small>";
+  b.addEventListener("click",function(){a[1]();b.blur()});
+});
+document.addEventListener("keydown",function(e){
+  if(!parti)return;
+  if(e.keyCode===48||e.keyCode===96)show();
+  if(e.keyCode===40||e.keyCode===68)dialogue(); /* flèche bas ou D */
+});
+
+/* ---------- Jeux : quiz, roue des gages, prédictions ---------- */
+var QUIZ=[["Dans quel pays est né Bach ?","En Allemagne, à Eisenach, en 1685."],["Combien y a-t-il de Concertos brandebourgeois ?","Six !"],["De quel instrument Bach était-il un virtuose réputé ?","L'orgue (et aussi le clavecin)."],["Combien de variations dans les Variations Goldberg ?","30, entourées d'un air au début et à la fin."],["Combien Bach a-t-il eu d'enfants ?","20. Prévoyez des chaises."],["En Espagne, que mange-t-on aux douze coups de minuit ?","12 grains de raisin, un par coup."],["Quelle région française donne son nom à un vin à bulles ?","La Champagne. Le Bouchon salue sa famille."],["Combien de côtés a un flocon de neige, en général ?","Six branches."]];
+var GAGES=["Imite un violon pendant 10 secondes","Fais un compliment à ton voisin de gauche","Raconte ta meilleure blague, même mauvaise","Danse comme un pingouin","Fais deviner un animal sans parler","Chante « bonne année » façon opéra","Dis merci à Xavier avec une révérence royale","Tiens sur un pied jusqu'à la fin du décompte","Mime un chef d'orchestre très fâché","Choisis quelqu'un : vous inventez une danse"];
+var PREDICTIONS=["En 2027, tu retrouveras une chaussette disparue. Pas sa jumelle.","Une part de dessert supplémentaire t'attend. Le destin insiste.","Tu diras « cette année je m'organise ». Courage.","Un grand fou rire arrivera au moment le moins discret.","Tu gagneras un débat contre ta télécommande.","La chance te sourit. Elle a peut-être un peu de salade entre les dents.","Tu découvriras un nouveau talent : ouvrir les bocaux.","Bach restera coincé dans ta tête au moins une fois."];
+var jeu=creer("div","jeu"),tJeu=[],ix=[0,0,0];
+function fermer(){tJeu.forEach(clearTimeout);tJeu=[];jeu.classList.remove("on")}
+function panneau(t,c){jeu.innerHTML="<h3></h3><p></p>";jeu.firstChild.textContent=t;jeu.lastChild.textContent=c;jeu.classList.add("on");return jeu.lastChild}
+function plus_tard(f,d){tJeu.push(setTimeout(f,d))}
+function quiz(){
+  fermer();var q=QUIZ[ix[0]++%QUIZ.length],p=panneau("🧠 Quiz du réveillon",q[0]),n=10;
+  var chrono=creer("div","chrono",jeu);
+  (function tic(){
+    if(n===0){chrono.textContent="✅ "+q[1];salve(4);bip(784,.3,.2);bip(1047,.5,.2,.15);plus_tard(fermer,7000);return}
+    chrono.textContent="⏳ "+n--;bip(600,.05,.1);plus_tard(tic,1000);
+  })();
+}
+function roue(){
+  fermer();var p=panneau("🎡 La roue des gages",""),i=Math.floor(Math.random()*GAGES.length),n=0;
+  (function tourne(){
+    p.textContent=GAGES[(i+n)%GAGES.length];bip(500+n*20,.05,.12);
+    if(++n<22)plus_tard(tourne,50+n*n*.8);else{p.className="gagne";voler("🎉",8,"monte");plus_tard(fermer,10000)}
+  })();
+}
+function prediction(){
+  fermer();panneau("🔮 Ta prédiction 2027","La boule se concentre…");
+  plus_tard(function(){jeu.lastChild.textContent=PREDICTIONS[ix[2]++%PREDICTIONS.length];bip(880,.8,.15);plus_tard(fermer,9000)},2500);
+}
+jeu.addEventListener("click",fermer);
+var JEUX=[["🧠 Quiz",quiz],["🎡 Gage",roue],["🔮 Avenir",prediction]],iJeu=0,barre2=creer("div","barre2");
+JEUX.forEach(function(a){
+  var b=creer("button","",barre2);b.textContent=a[0];
+  b.addEventListener("click",function(){a[1]();b.blur()});
+});
+document.addEventListener("keydown",function(e){
+  if(!parti)return;
+  if(e.keyCode===37){e.preventDefault();JEUX[iJeu++%3][1]()} /* flèche gauche */
+  if(e.keyCode===27||e.keyCode===8)fermer();
+});
+setInterval(function(){if(etat!=="attente")fermer()},500);
 
 maj();setInterval(maj,200);
 })();
